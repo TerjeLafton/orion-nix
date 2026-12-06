@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Orion
+Comment=Orion RSPS client
+Exec=@out@/bin/orion %U
+Icon=orion
+Terminal=false
+Categories=Game;RolePlaying;
+Keywords=RSPS;RuneScape;Orion;

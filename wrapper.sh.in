@@ -1,0 +1,27 @@
+#!@shell@
+set -euo pipefail
+
+# The launcher always uses "<java user.home>/.orion" for its cache, config,
+# logs and downloaded client artifacts. Point user.home at an XDG data
+# directory instead of $HOME so nothing appears as ~/.orion, and let both the
+# launcher and the client JVM it forks pick the override up via the
+# environment. Set ORION_HOME to choose a different anchor directory; the
+# actual data ends up in "$ORION_HOME/.orion".
+orion_home="${ORION_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/orion}"
+case "$orion_home" in
+  *[[:space:]]*)
+    echo "orion: ORION_HOME must not contain whitespace (JAVA_TOOL_OPTIONS limitation)" >&2
+    exit 1
+    ;;
+esac
+mkdir -p "$orion_home"
+export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Duser.home=$orion_home"
+
+export JAVA_HOME="@jdk@"
+export LD_LIBRARY_PATH="@libs@${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}:/run/opengl-driver/lib"
+
+self="$(dirname "$(readlink -f "$0")")"
+
+# shellcheck disable=SC2086
+exec "@jdk@/bin/java" ${ORION_JAVA_OPTS:-} \
+  -jar "$self/../share/orion/Orion.jar" "$@"
